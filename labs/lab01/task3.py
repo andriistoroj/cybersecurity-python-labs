@@ -75,7 +75,11 @@ def create_users(users_list):
                     continue
                 writer.writerow([username, hash_value])
                 created.append((username, hash_value))
-    except (OSError, FileNotFoundError, PermissionError) as exc:
+    except FileNotFoundError as exc:
+        print(f"Не знайдено шлях до файлу бази користувачів: {exc}")
+    except PermissionError as exc:
+        print(f"Немає прав доступу для запису файлу бази користувачів: {exc}")
+    except OSError as exc:
         print(f"Помилка запису файлу бази користувачів: {exc}")
     return created
 
@@ -104,17 +108,31 @@ def print_users_table(users_db):
 
 def _append_log_entry(entry):
     os.makedirs(DATA_DIR, exist_ok=True)
+
+    events = []
     try:
         with open(LOG_JSON_PATH, encoding="utf-8") as log_file:
             events = json.load(log_file)
-    except (FileNotFoundError, json.JSONDecodeError):
+    except FileNotFoundError:
         events = []
+    except json.JSONDecodeError:
+        events = []
+    except PermissionError as exc:
+        print(f"Немає прав доступу для читання log.json: {exc}")
+        return
+    except OSError as exc:
+        print(f"Помилка читання log.json: {exc}")
+        return
 
     events.append(entry)
 
-    with open(LOG_JSON_PATH, "w", encoding="utf-8") as log_file:
-        json.dump(events, log_file, ensure_ascii=False, indent=2)
-
+    try:
+        with open(LOG_JSON_PATH, "w", encoding="utf-8") as log_file:
+            json.dump(events, log_file, ensure_ascii=False, indent=2)
+    except PermissionError as exc:
+        print(f"Немає прав доступу для запису log.json: {exc}")
+    except OSError as exc:
+        print(f"Помилка запису log.json: {exc}")
 
 def log_event(func):
 
