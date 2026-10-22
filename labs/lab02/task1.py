@@ -1,13 +1,3 @@
-"""Завдання 1: модель користувача, безпечних сесій та журналу аудиту.
-
-Ієрархія та зв'язки класів:
-
-* ``Admin`` успаковує ``User`` (відношення "is-a");
-* ``UserAccount`` містить (композиція, "has-a") ``User``, ``Session``
-  та ``AuditLog``;
-* ``LogEntry`` - @dataclass для одного запису аудиту.
-"""
-
 from __future__ import annotations
 
 import hashlib
@@ -21,8 +11,6 @@ PBKDF2_ITERATIONS = 200_000
 SALT_SIZE_BYTES = 16
 SESSION_TIMEOUT_SEC = 900
 
-# Локальна частина: перша літера латинська, усього 3-64 символи
-# (латиниця, цифри, "_"); далі "@" і домен щонайменше з однією крапкою.
 EMAIL_PATTERN = re.compile(
     r"[A-Za-z][A-Za-z0-9_]{2,63}@(?:[A-Za-z0-9-]+\.)+[A-Za-z][A-Za-z0-9-]*"
 )
@@ -38,7 +26,6 @@ def _utcnow() -> datetime:
 
 
 class User:
-    """Користувач із безпечним зберіганням пароля (PBKDF2-HMAC-SHA256)."""
 
     def __init__(
         self,
@@ -49,7 +36,7 @@ class User:
         password: str | None = None,
     ) -> None:
         self.username = username
-        self.email = email  # проходить через setter із валідацією
+        self.email = email
         self.role = role
         self.active = active
         self.__password_hash: bytes | None = None
@@ -100,7 +87,6 @@ class User:
 
 
 class Admin(User):
-    """Адміністратор: користувач з набором дозволів."""
 
     def __init__(
         self,
@@ -112,7 +98,6 @@ class Admin(User):
         permissions: set[str] | None = None,
     ) -> None:
         super().__init__(username, email, role, active, password)
-        # нова множина для кожного об'єкта, без змінного типового аргументу
         self.permissions: set[str] = set(permissions) if permissions else set()
 
     def grant_permission(self, permission: str) -> None:
@@ -130,7 +115,6 @@ class Admin(User):
 
 
 class Session:
-    """Сеанс користувача; усі позначки часу - UTC із часовим поясом."""
 
     def __init__(self, ip: str) -> None:
         now = _utcnow()
@@ -158,7 +142,6 @@ class LogEntry:
 
 
 class AuditLog:
-    """Журнал аудиту (паролі в записи не потрапляють)."""
 
     def __init__(self) -> None:
         self.entries: list[LogEntry] = []
@@ -173,7 +156,6 @@ class AuditLog:
 
 
 class UserAccount:
-    """Обліковий запис: композиція User + Session + AuditLog."""
 
     _ALLOWED_KEYS: dict[str, type | tuple[type, ...]] = {
         "user": User,
@@ -209,7 +191,7 @@ class UserAccount:
         if self.session is None:
             return False
         if not self.session.is_active(SESSION_TIMEOUT_SEC):
-            return False  # прострочений сеанс не подовжується
+            return False
         self.session.touch()
         return True
 

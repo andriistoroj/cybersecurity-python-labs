@@ -1,5 +1,3 @@
-"""Точка входу ЛР №2: команди ``demo`` та ``analyze``."""
-
 from __future__ import annotations
 
 import argparse
