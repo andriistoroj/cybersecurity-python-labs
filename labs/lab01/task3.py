@@ -25,6 +25,7 @@ LOG_JSON_PATH = os.path.join(DATA_DIR, "log.json")
 class ValidationError(Exception):
     pass
 
+
 def generate_hash(password: str, salt: str = "00000") -> str:
 
     if not password or not salt:
@@ -133,6 +134,7 @@ def _append_log_entry(entry):
         print(f"Немає прав доступу для запису log.json: {exc}")
     except OSError as exc:
         print(f"Помилка запису log.json: {exc}")
+
 
 def log_event(func):
 

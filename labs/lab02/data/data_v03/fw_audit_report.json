@@ -1,0 +1,113 @@
+{
+  "source_file": "labs\\lab02\\data\\data_v03\\firewall_rules.json",
+  "summary": {
+    "total_rules": 14,
+    "invalid": 4,
+    "duplicates": 1,
+    "conflicts": 2,
+    "high_risk": 3,
+    "cleaned_rules": 9
+  },
+  "invalid": [
+    {
+      "id": 8,
+      "source": "999.10.1.1",
+      "destination": "10.10.0.11",
+      "port": "80",
+      "action": "ALLOW",
+      "errors": [
+        "source '999.10.1.1' is not a valid IPv4 address/CIDR"
+      ]
+    },
+    {
+      "id": 9,
+      "source": "192.168.2.0/33",
+      "destination": "10.10.0.12",
+      "port": "443",
+      "action": "DENY",
+      "errors": [
+        "source '192.168.2.0/33' is not a valid IPv4 address/CIDR"
+      ]
+    },
+    {
+      "id": 10,
+      "source": "192.168.3.15",
+      "destination": "300.1.1.1",
+      "port": "25",
+      "action": "ALLOW",
+      "errors": [
+        "destination '300.1.1.1' is not a valid IPv4 address/CIDR"
+      ]
+    },
+    {
+      "id": 14,
+      "source": "10.20.30.40",
+      "destination": "192.168.50.1",
+      "port": "22",
+      "action": "BLOCK",
+      "errors": [
+        "action 'BLOCK' must be ALLOW or DENY"
+      ]
+    }
+  ],
+  "duplicates": [
+    {
+      "rule": 2,
+      "duplicate_of": 1
+    }
+  ],
+  "conflicts": [
+    {
+      "allow_rule": 1,
+      "deny_rule": 3,
+      "key": [
+        "10.0.0.0/8",
+        "192.168.10.10",
+        "443"
+      ]
+    },
+    {
+      "allow_rule": 6,
+      "deny_rule": 7,
+      "key": [
+        "172.16.5.10",
+        "10.10.0.10",
+        "53"
+      ]
+    }
+  ],
+  "high_risk": [
+    {
+      "id": 4,
+      "source": "0.0.0.0/0",
+      "destination": "192.168.10.20",
+      "port": "22",
+      "action": "ALLOW",
+      "reasons": [
+        "Open to any source",
+        "SSH publicly accessible"
+      ]
+    },
+    {
+      "id": 5,
+      "source": "192.168.1.0/24",
+      "destination": "10.10.0.5",
+      "port": "ANY",
+      "action": "ALLOW",
+      "reasons": [
+        "Unlimited exposure (port ANY)"
+      ]
+    },
+    {
+      "id": 13,
+      "source": "0.0.0.0/0",
+      "destination": "192.168.10.99",
+      "port": "ANY",
+      "action": "ALLOW",
+      "reasons": [
+        "Unlimited exposure (port ANY)",
+        "Open to any source"
+      ]
+    }
+  ]
+}
