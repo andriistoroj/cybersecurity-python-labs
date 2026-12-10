@@ -1,6 +1,8 @@
 fastapi==0.165.0
 pydantic==2.14.4
 pydantic_core==2.50.5
-ruff==0.13.0
+pytest==9.2.0
+requests==2.34.2
+ruff==0.16.7
 starlette==1.10.0
 uvicorn==0.54.0

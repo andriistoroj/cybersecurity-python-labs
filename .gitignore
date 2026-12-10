@@ -10,12 +10,14 @@ __pycache__/
 venv/
 env/
 
-# --- Ruff ---
+# --- Ruff / pytest ---
 .ruff_cache/
+.pytest_cache/
 
 # --- Дані, що генеруються лабораторними роботами динамічно ---
 labs/*/data/*.csv
 labs/*/data/*.json
+!labs/lab04/data/nvd_sample.json
 
 # --- IDE / OS ---
 .vscode/*
@@ -29,3 +31,5 @@ labs/lab03/data/*.sqlite3
 labs/lab03/data/*.sqlite3-*
 labs/lab03/data/*.db
 labs/lab03/data/*.db-*
+labs/lab04/_materials/
+labs/lab04/_report/
