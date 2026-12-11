@@ -1,5 +1,3 @@
-"""Тести командного інтерфейсу: коди завершення, stdout і stderr."""
-
 import json
 from pathlib import Path
 from unittest.mock import Mock
@@ -33,7 +31,6 @@ EXPECTED_SAMPLE_REPORT = {
 
 @pytest.fixture
 def forbid_fetch(monkeypatch) -> Mock:
-    """Підміняє клієнт двійником, який не можна викликати."""
     fake_fetch = Mock(side_effect=AssertionError("мережевий виклик"))
     monkeypatch.setattr(main.api_client, "fetch_response", fake_fetch)
     return fake_fetch

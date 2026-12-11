@@ -1,5 +1,3 @@
-"""Перевірка відповіді NVD і застосування правила варіанта."""
-
 import math
 from typing import Any
 
@@ -38,7 +36,6 @@ REJECTED_STATUS = "Rejected"
 
 
 def _optional_text(container: dict[str, Any], key: str, where: str) -> Any:
-    """Повертає None для відсутнього поля або непорожній рядок."""
     if key not in container:
         return None
     value = container[key]
@@ -48,7 +45,6 @@ def _optional_text(container: dict[str, Any], key: str, where: str) -> Any:
 
 
 def _english_description(cve: dict[str, Any]) -> str | None:
-    """Повертає перший непорожній англійський опис або None."""
     if "descriptions" not in cve:
         return None
     descriptions = cve["descriptions"]
@@ -68,7 +64,6 @@ def _english_description(cve: dict[str, Any]) -> str | None:
 
 
 def _select_metric(metrics_v31: list[Any]) -> dict[str, Any]:
-    """Повертає перший Primary-елемент або перший елемент списку."""
     for item in metrics_v31:
         if not isinstance(item, dict):
             raise ValueError("елементи cvssMetricV31 мають бути об'єктами")
@@ -79,7 +74,6 @@ def _select_metric(metrics_v31: list[Any]) -> dict[str, Any]:
 
 
 def _valid_score(value: Any) -> float | int:
-    """Перевіряє, що baseScore є скінченним числом від 0 до 10."""
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ValueError("baseScore має бути числом")
     if not math.isfinite(value) or not 0 <= value <= 10:
@@ -88,15 +82,6 @@ def _valid_score(value: Any) -> float | int:
 
 
 def extract_record(payload: Any, cve_id: str) -> dict[str, Any] | None:
-    """Перевіряє відповідь NVD і повертає внутрішній запис або None.
-
-    None означає порожній результат пошуку. Запис — новий словник:
-    cve_id, vuln_status, description (str | None);
-    score (число | None), score_source, cvss_version, vector (str | None);
-    cvss_data (копія cvssData вибраної оцінки | None).
-    Для статусу Rejected або відсутнього статусу оцінки не аналізуються.
-    За порушення контракту піднімається ValueError; payload не змінюється.
-    """
     if not isinstance(payload, dict):
         raise ValueError("відповідь має бути JSON-об'єктом")
     vulnerabilities = payload.get("vulnerabilities")
@@ -161,11 +146,6 @@ def extract_record(payload: Any, cve_id: str) -> dict[str, Any] | None:
 def build_report(
     record: dict[str, Any] | None, cve_id: str, variant: int
 ) -> dict[str, Any]:
-    """Застосовує правило варіанта і повертає словник JSON-звіту.
-
-    Стани decision: not_found, rejected, insufficient_data, review, other.
-    За неправильного варіанта чи значення поля піднімається ValueError.
-    """
     if (
         isinstance(variant, bool)
         or not isinstance(variant, int)

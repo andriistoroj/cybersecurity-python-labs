@@ -1,5 +1,3 @@
-"""CLI ЛР №4: запис CVE з NVD або локального файла та JSON-звіт."""
-
 import argparse
 import json
 import re
@@ -21,7 +19,6 @@ EXIT_USAGE_ERROR = 2
 
 
 def cve_id_type(value: str) -> str:
-    """Перевіряє повний збіг ідентифікатора з CVE-YYYY-NNNN..."""
     if not CVE_PATTERN.fullmatch(value):
         raise argparse.ArgumentTypeError(
             f"неправильний ідентифікатор CVE: {value!r} "
@@ -31,7 +28,6 @@ def cve_id_type(value: str) -> str:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    """Створює парсер аргументів командного рядка."""
     parser = argparse.ArgumentParser(
         prog="python -m labs.lab04.main",
         description="Перегляд запису CVE з NVD і JSON-звіт за варіантом.",
@@ -51,13 +47,11 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def load_response(path: Path) -> Any:
-    """Читає UTF-8 JSON-файл із відповіддю NVD і повертає об'єкт."""
     text = Path(path).read_text(encoding="utf-8")
     return json.loads(text)
 
 
 def is_valid_variant(value: object) -> bool:
-    """Перевіряє, що номер варіанта — ціле число 1–15, а не bool."""
     return (
         isinstance(value, int)
         and not isinstance(value, bool)
@@ -66,11 +60,10 @@ def is_valid_variant(value: object) -> bool:
 
 
 class PayloadError(Exception):
-    """Помилка отримання або читання відповіді з поясненням для stderr."""
+    pass
 
 
 def read_local_payload(path: Path) -> Any:
-    """Читає локальну відповідь; помилки перетворює на PayloadError."""
     try:
         return load_response(path)
     except FileNotFoundError:
@@ -88,7 +81,6 @@ def read_local_payload(path: Path) -> Any:
 
 
 def fetch_remote_payload(cve_id: str) -> Any:
-    """Отримує відповідь NVD; помилки перетворює на PayloadError."""
     try:
         return api_client.fetch_response(cve_id)
     except requests.exceptions.JSONDecodeError:
@@ -112,12 +104,10 @@ def fetch_remote_payload(cve_id: str) -> Any:
 
 
 def error(message: str) -> None:
-    """Виводить повідомлення про помилку у stderr."""
     print(f"Помилка: {message}", file=sys.stderr)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Точка входу CLI; повертає код завершення 0, 1 або 2."""
     if not is_valid_variant(VARIANT_NUMBER):
         error("VARIANT_NUMBER має бути цілим числом від 1 до 15")
         return EXIT_USAGE_ERROR

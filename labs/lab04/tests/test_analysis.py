@@ -1,5 +1,3 @@
-"""Тести перевірки відповіді NVD і правила варіанта 3."""
-
 import copy
 import math
 from typing import Any
@@ -22,7 +20,6 @@ RULE = {"threshold": 7.0, "field": "privilegesRequired", "expected": "NONE"}
 
 
 def analyze(payload: Any, variant: int = VARIANT) -> dict[str, Any]:
-    """Повний ланцюжок аналізу для одного варіанта."""
     return build_report(extract_record(payload, CVE_ID), CVE_ID, variant)
 
 

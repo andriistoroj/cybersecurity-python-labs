@@ -1,5 +1,3 @@
-"""Клієнт NVD CVE API 2.0: заголовки та один GET-запит."""
-
 import os
 from typing import Any
 
@@ -11,19 +9,12 @@ API_KEY_ENV = "NVD_API_KEY"
 
 
 class UnexpectedStatusError(Exception):
-    """Сервер повернув статус без помилки, але не 200."""
-
     def __init__(self, status_code: int) -> None:
         super().__init__(f"неочікуваний статус відповіді: {status_code}")
         self.status_code = status_code
 
 
 def build_headers() -> dict[str, str]:
-    """Повертає заголовки запиту; apiKey додається лише за наявності ключа.
-
-    Ключ читається зі змінної середовища під час виклику функції.
-    Відсутнє, порожнє або пробільне значення означає запит без ключа.
-    """
     headers = {"Accept": "application/json"}
     api_key = os.getenv(API_KEY_ENV)
     if api_key is not None and api_key.strip():
@@ -32,11 +23,6 @@ def build_headers() -> dict[str, str]:
 
 
 def fetch_response(cve_id: str) -> Any:
-    """Виконує один GET-запит до NVD і повертає декодований JSON.
-
-    Піднімає винятки Requests (мережа, таймаут, HTTP, JSON) та
-    UnexpectedStatusError, якщо статус не дорівнює 200.
-    """
     response = requests.get(
         NVD_API_URL,
         params={"cveId": cve_id},

@@ -1,5 +1,3 @@
-"""Тести HTTP-клієнта з підміною requests.get."""
-
 from unittest.mock import Mock
 
 import pytest
@@ -12,7 +10,6 @@ FAKE_KEY = "test-key-0000"
 
 
 def make_response(status_code: int = 200, payload=None) -> Mock:
-    """Двійник успішної відповіді Requests."""
     response = Mock(spec=requests.Response)
     response.status_code = status_code
     response.headers = {"Content-Type": "application/json; charset=utf-8"}
